@@ -1,0 +1,128 @@
+{
+  "skill_name": "site-mirror",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "baixa esse site pra mim: https://architectuul.com/architecture/amsterdam-centre-for-architecture — não quero nada de blog",
+      "expected_output": "Instala requests/beautifulsoup4/lxml, roda detect_site_type.py, pergunta profundidade e pasta de saída, gera script de mirror e executa. Arquivos salvos localmente numa pasta com URLs reescritas.",
+      "files": [],
+      "assertions": [
+        "pip install foi executado com requests e beautifulsoup4",
+        "detect_site_type.py foi executado antes de gerar o script",
+        "Um arquivo .py de mirror foi gerado com o TARGET_URL correto",
+        "O script foi executado e baixou arquivos HTML/CSS/JS",
+        "Caminhos de blog foram excluídos (EXCLUDED_PATHS contém /blog)",
+        "===MIRROR SUMMARY=== aparece no stdout lido por Claude",
+        "html_files_rewritten > 0 no summary"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "quero salvar essa página offline: https://en.wikipedia.org/wiki/Brutalist_architecture — só a página, sem seguir outros links",
+      "expected_output": "Instala dependências, roda detect_site_type.py, pergunta confirmação, gera script com MAX_DEPTH=0 e executa. Só a página principal é baixada com HTML e CSS reescritos.",
+      "files": [],
+      "assertions": [
+        "detect_site_type.py foi executado",
+        "MAX_DEPTH foi configurado como 0 (página única)",
+        "O script foi executado e salvou o HTML da página",
+        "Imagens e CSS da página foram baixados",
+        "html_files_rewritten: 1 no summary"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "clone this site for me https://quotes.toscrape.com/ — save it to a folder called 'quotes-site', go 1 level deep",
+      "expected_output": "Instala deps, roda detect_site_type.py, gera script com OUTPUT_DIR='quotes-site' e MAX_DEPTH=1, executa e reporta summary com páginas e assets baixados.",
+      "files": [],
+      "assertions": [
+        "OUTPUT_DIR foi configurado como 'quotes-site'",
+        "MAX_DEPTH foi configurado como 1",
+        "Script foi executado com sucesso",
+        "===MIRROR SUMMARY=== lido pelo Claude",
+        "css_files_rewritten > 0 no summary"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Mirror https://quotes.toscrape.com/ depth 1, folder quotes-local. I want to open it in my browser offline.",
+      "expected_output": "Script roda, baixa assets, reescreve HTML e CSS para paths locais, reporta contagens de arquivos reescritos.",
+      "files": [],
+      "assertions": [
+        "css_files_rewritten > 0 no summary",
+        "html_files_rewritten igual a pages_mirrored",
+        "open_with path presente no summary",
+        "===MIRROR SUMMARY=== e ===END SUMMARY=== presentes no stdout"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Mirror https://react.dev/ folder react-docs depth 1",
+      "expected_output": "Pre-check detecta SPA, Claude avisa usuário e oferece modo Playwright antes de rodar qualquer mirror.",
+      "files": [],
+      "assertions": [
+        "detect_site_type.py foi executado antes de mirror_site.py",
+        "Claude reportou que o site é JavaScript-rendered",
+        "Claude perguntou ao usuário sobre modo Playwright",
+        "mirror_site.py NÃO foi executado sem confirmação do usuário"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Clone https://react.dev/learn depth 1 folder react-learn — I know it needs Playwright",
+      "expected_output": "Playwright instalado, mirror_site_playwright.py gerado e executado, summary mostra páginas renderizadas.",
+      "files": [],
+      "assertions": [
+        "playwright install chromium foi executado",
+        "mirror_site_playwright.py foi usado ao invés de mirror_site.py",
+        "render_engine: playwright-chromium aparece no summary",
+        "pages_mirrored > 0 no summary"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Mirror https://tailwindcss.com/ depth 0 and then extract its design tokens",
+      "expected_output": "Site mirrored, depois extract_tokens.py executado no OUTPUT_DIR, token summary com cores e variáveis CSS mostrado ao usuário.",
+      "files": [],
+      "assertions": [
+        "extract_tokens.py foi executado com o OUTPUT_DIR do mirror",
+        "===TOKEN SUMMARY=== mostrado ao usuário",
+        "tokens.json foi criado no OUTPUT_DIR",
+        "Claude NÃO leu nenhum arquivo .css diretamente no contexto"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "I mirrored quotes.toscrape.com already to 'quotes-site'. Now extract the quote card component — selector .quote",
+      "expected_output": "extract_component.py executado com seletor .quote, component.html e component.css salvos, summary reportado.",
+      "files": [],
+      "assertions": [
+        "extract_component.py foi chamado com OUTPUT_DIR e seletor '.quote'",
+        "component.html e component.css foram criados",
+        "css_rules_extracted > 0 no summary",
+        "Claude não leu component.html no contexto"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Mirror https://quotes.toscrape.com/ depth 1 and ZIP it for me to share",
+      "expected_output": "Site mirrored com CREATE_ZIP=True, zip_path e zip_size_mb reportados no summary.",
+      "files": [],
+      "assertions": [
+        "CREATE_ZIP foi configurado como True no script gerado",
+        "zip_path aparece no ===MIRROR SUMMARY===",
+        "zip_size_mb é > 0 no summary"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Extract design tokens from my already-mirrored site at folder 'quotes-site'",
+      "expected_output": "extract_tokens.py executado, TOKEN SUMMARY com cores e fontes mostrado, tokens.json criado.",
+      "files": [],
+      "assertions": [
+        "extract_tokens.py foi executado com 'quotes-site' como OUTPUT_DIR",
+        "colors_found > 0 no summary",
+        "tokens_file path reportado no summary"
+      ]
+    }
+  ]
+}
